@@ -1,9 +1,9 @@
 #pragma once
-#include "mapf/types.hpp"
+#include "tv4/types.hpp"
 #include <optional>
 #include <string>
 #include <vector>
-namespace mapf {
+namespace mapf::tv4 {
 struct LowerBoundResult {
     bool valid_input = false;
     bool individually_reachable = false;

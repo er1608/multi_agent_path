@@ -1,9 +1,9 @@
 #pragma once
-#include "mapf/types.hpp"
+#include "tv4/types.hpp"
 #include <cstddef>
 #include <string>
 
-namespace mapf {
+namespace mapf::tv4 {
 struct ValidationResult {
     bool valid = false;
     std::string reason;

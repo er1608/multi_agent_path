@@ -1,7 +1,7 @@
-#include "mapf/analysis.hpp"
-#include "mapf/io.hpp"
-#include "mapf/joint_state_oracle.hpp"
-#include "mapf/validator.hpp"
+#include "tv4/analysis.hpp"
+#include "tv4/io.hpp"
+#include "tv4/joint_state_oracle.hpp"
+#include "tv4/validator.hpp"
 #include <fstream>
 #include <iomanip>
 #include <iostream>
@@ -75,7 +75,7 @@ int main(int argc,char** argv) {
         if(mode=="gap") {
             const auto kind=args.count("--bound-kind")?args.at("--bound-kind"):"lb";
             if(kind!="lb" && kind!="optimum") throw std::runtime_error("invalid bound kind");
-            auto gap=mapf::compute_gap(integer(required("--soc")),integer(required("--bound")),kind=="optimum");
+            auto gap=mapf::tv4::compute_gap(integer(required("--soc")),integer(required("--bound")),kind=="optimum");
             json<<"{\"valid\":"<<(gap.valid?"true":"false")<<",\"exact\":"<<(gap.exact?"true":"false")
                 <<",\"relative_gap\":";
             if(gap.relative_gap) json<<*gap.relative_gap; else json<<"null";
@@ -84,31 +84,31 @@ int main(int argc,char** argv) {
         } else {
             std::ifstream input(required("--instance"));
             if(!input) throw std::runtime_error("cannot open instance file");
-            const auto in=mapf::read_instance(input);
+            const auto in=mapf::tv4::read_instance(input);
             if(mode=="validate") {
                 std::ifstream paths_file(required("--paths"));
                 if(!paths_file) throw std::runtime_error("cannot open paths file");
-                const auto check=mapf::validate(in,mapf::read_paths(paths_file));
+                const auto check=mapf::tv4::validate(in,mapf::tv4::read_paths(paths_file));
                 json<<"{\"status\":"<<quote(check.valid?"solved":"invalid")
                     <<",\"validity\":"<<(check.valid?"true":"false")<<",\"cost\":";
                 if(check.valid) json<<check.soc; else json<<"null";
                 json<<",\"makespan\":"; if(check.valid) json<<check.makespan; else json<<"null";
                 json<<",\"message\":"<<quote(check.reason)<<"}"; exit_code=check.valid?0:2;
             } else if(mode=="lb") {
-                const auto bound=mapf::independent_lower_bound(in);
+                const auto bound=mapf::tv4::independent_lower_bound(in);
                 json<<"{\"status\":"<<quote(bound.individually_reachable?"bounded":"infeasible")
                     <<",\"certified_lb\":";
                 if(bound.individually_reachable) json<<bound.soc; else json<<"null";
                 json<<",\"lb_source\":\"independent_shortest_paths\",\"message\":"<<quote(bound.message)<<"}";
             } else if(mode=="oracle") {
-                mapf::OracleOptions options;
+                mapf::tv4::OracleOptions options;
                 if(args.count("--timeout")) options.timeout_seconds=real(args.at("--timeout"));
                 if(args.count("--max-agents")) options.max_agents=integer(args.at("--max-agents"));
                 if(args.count("--max-states")) options.max_states=integer(args.at("--max-states"));
-                const auto result=mapf::solve_joint_state(in,options);
-                const bool solved=result.status==mapf::OracleStatus::solved;
-                const auto bound=mapf::independent_lower_bound(in);
-                json<<"{\"status\":"<<quote(mapf::status_name(result.status))
+                const auto result=mapf::tv4::solve_joint_state(in,options);
+                const bool solved=result.status==mapf::tv4::OracleStatus::solved;
+                const auto bound=mapf::tv4::independent_lower_bound(in);
+                json<<"{\"status\":"<<quote(mapf::tv4::status_name(result.status))
                     <<",\"validity\":"<<(solved?"true":"null")<<",\"cost\":";
                 if(solved) json<<result.optimal_soc; else json<<"null";
                 json<<",\"certified_lb\":";
@@ -132,10 +132,10 @@ int main(int argc,char** argv) {
                 if(solved && args.count("--paths-output")) {
                     std::ofstream file(args.at("--paths-output"));
                     if(!file) throw std::runtime_error("cannot open paths output");
-                    mapf::write_paths(file,result.paths);
+                    mapf::tv4::write_paths(file,result.paths);
                     if(!file) throw std::runtime_error("failed writing paths");
                 }
-                exit_code=solved || result.status==mapf::OracleStatus::infeasible?0:2;
+                exit_code=solved || result.status==mapf::tv4::OracleStatus::infeasible?0:2;
             } else throw std::runtime_error("unknown mode");
         }
         if(args.count("--output")) {

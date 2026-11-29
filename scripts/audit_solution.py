@@ -5,7 +5,10 @@ import json
 import math
 import subprocess
 import tempfile
+import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from team_formats import internal_instance, normalized_solution
 
 
 def invoke(cli, *args):
@@ -17,7 +20,7 @@ def invoke(cli, *args):
         raise ValueError('CLI did not return JSON: '+text) from error
 
 
-def audit(cli, instance, solution, use_oracle=False, timeout=10., w=None):
+def _audit(cli, instance, solution, use_oracle=False, timeout=10., w=None):
     data = json.loads(Path(solution).read_text())
     paths = data.get('paths')
     if data.get('status') != 'solved':
@@ -70,19 +73,38 @@ def audit(cli, instance, solution, use_oracle=False, timeout=10., w=None):
     return result
 
 
+def audit(cli, instance, solution, use_oracle=False, timeout=10., w=None,
+          paths_path=None, paths_format=None):
+    if w is not None and (not math.isfinite(w) or w < 1):
+        raise ValueError('w must be finite and >= 1')
+    text = internal_instance(instance)
+    width = int(text.split()[1])
+    data = normalized_solution(solution, paths_path, paths_format, width)
+    with tempfile.TemporaryDirectory() as d:
+        normalized_inst, normalized_json = Path(d)/'instance.mapf', Path(d)/'solution.json'
+        normalized_inst.write_text(text)
+        normalized_json.write_text(json.dumps(data))
+        result = _audit(cli, normalized_inst, normalized_json, use_oracle, timeout, w)
+    result['validation_source'] = 'independent_tv4'
+    result['input_instance'] = str(instance)
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--cli', default='build/tv4_cli')
     parser.add_argument('--instance', required=True)
     parser.add_argument('--solution', required=True)
     parser.add_argument('--oracle', action='store_true')
+    parser.add_argument('--paths', help='separate path file produced by TV1 or TV3')
+    parser.add_argument('--paths-format', choices=['tv1', 'tv3', 'tv4'])
     parser.add_argument('--timeout', type=float, default=10.)
     parser.add_argument('--w', type=float)
     parser.add_argument('--output')
     args = parser.parse_args()
     try:
         result = audit(Path(args.cli).resolve(), args.instance, args.solution,
-                       args.oracle, args.timeout, args.w)
+                       args.oracle, args.timeout, args.w, args.paths, args.paths_format)
         text = json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False)
         if args.output:
             Path(args.output).write_text(text+'\n')

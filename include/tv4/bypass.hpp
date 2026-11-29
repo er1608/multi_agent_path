@@ -1,8 +1,8 @@
 #pragma once
-#include "mapf/types.hpp"
+#include "tv4/types.hpp"
 #include <functional>
 #include <string>
-namespace mapf {
+namespace mapf::tv4 {
 struct BypassResult {
     bool accepted = false;
     std::size_t parent_conflicts = 0, candidate_conflicts = 0;

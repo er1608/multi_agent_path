@@ -1,5 +1,5 @@
-#include "mapf/joint_state_oracle.hpp"
-#include "mapf/validator.hpp"
+#include "tv4/joint_state_oracle.hpp"
+#include "tv4/validator.hpp"
 #include <cstdlib>
 #include <iostream>
 
@@ -7,7 +7,7 @@ void require(bool condition, const char* name) {
     if (!condition) { std::cerr << "FAIL: " << name << '\n'; std::exit(1); }
 }
 int main() {
-    using namespace mapf;
+    using namespace mapf::tv4;
     const Instance single{{"...", ".#."}, {{0,0}}, {{0,2}}};
     auto result = validate(single, {{{0,0}, {0,0}, {0,1}, {0,2}, {0,2}}});
     require(result.valid && result.soc == 3 && result.makespan == 3, "wait cost");

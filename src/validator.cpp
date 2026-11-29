@@ -1,8 +1,8 @@
-#include "mapf/validator.hpp"
+#include "tv4/validator.hpp"
 #include <algorithm>
 #include <cstdlib>
 
-namespace mapf {
+namespace mapf::tv4 {
 bool is_free(const Instance& instance, Position p) {
     return p.row >= 0 && p.col >= 0 &&
            static_cast<std::size_t>(p.row) < instance.grid.size() &&

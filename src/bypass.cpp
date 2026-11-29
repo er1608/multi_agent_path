@@ -1,7 +1,7 @@
-#include "mapf/bypass.hpp"
-#include "mapf/validator.hpp"
+#include "tv4/bypass.hpp"
+#include "tv4/validator.hpp"
 #include <algorithm>
-namespace mapf {
+namespace mapf::tv4 {
 namespace {
 std::size_t count_conflicts(const Paths& paths) {
     std::size_t horizon=0, count=0;

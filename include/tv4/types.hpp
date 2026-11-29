@@ -3,7 +3,7 @@
 #include <string>
 #include <vector>
 
-namespace mapf {
+namespace mapf::tv4 {
 struct Position {
     int row = 0;
     int col = 0;

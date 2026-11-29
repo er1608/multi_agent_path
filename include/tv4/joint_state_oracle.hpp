@@ -1,8 +1,8 @@
 #pragma once
-#include "mapf/types.hpp"
+#include "tv4/types.hpp"
 #include <cstddef>
 #include <string>
-namespace mapf {
+namespace mapf::tv4 {
 enum class OracleStatus { solved, infeasible, timeout, resource_limit, invalid_input, error };
 const char* status_name(OracleStatus status);
 struct OracleOptions {

@@ -1,5 +1,5 @@
-#include "mapf/joint_state_oracle.hpp"
-#include "mapf/validator.hpp"
+#include "tv4/joint_state_oracle.hpp"
+#include "tv4/validator.hpp"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -9,7 +9,7 @@
 #include <unordered_map>
 #include <utility>
 
-namespace mapf {
+namespace mapf::tv4 {
 const char* status_name(OracleStatus s) {
     switch(s) {
         case OracleStatus::solved: return "solved";

@@ -1,8 +1,8 @@
-#include "mapf/analysis.hpp"
-#include "mapf/bypass.hpp"
-#include "mapf/io.hpp"
-#include "mapf/joint_state_oracle.hpp"
-#include "mapf/validator.hpp"
+#include "tv4/analysis.hpp"
+#include "tv4/bypass.hpp"
+#include "tv4/io.hpp"
+#include "tv4/joint_state_oracle.hpp"
+#include "tv4/validator.hpp"
 #include <cstdlib>
 #include <iostream>
 #include <limits>
@@ -11,7 +11,7 @@ void check(bool ok,const char* message) {
     if(!ok) { std::cerr<<"FAIL "<<message<<'\n'; std::exit(1); }
 }
 int main() {
-    using namespace mapf;
+    using namespace mapf::tv4;
     Instance tiny{{"...","..."},{{0,0},{1,2}},{{0,2},{1,0}}};
     auto result=solve_joint_state(tiny);
     check(result.status==OracleStatus::solved && result.optimal_soc==4,"two agent SOC");

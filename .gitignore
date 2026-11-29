@@ -1,3 +1,6 @@
 /build*/
+/results/
+/third_party/PlanViz/
+/.venv-planviz/
 __pycache__/
 *.pyc

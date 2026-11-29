@@ -12,11 +12,10 @@ def convert(map_path, scen_path, agents):
     grid = lines[4:]
     if len(grid) != height or any(len(row) != width for row in grid):
         raise ValueError('incorrect map dimensions')
-    # Use binary terrain only. Reject swamp/water maps rather than silently
-    # changing their transition semantics.
-    if any(c not in '.G@OT' for row in grid for c in row):
-        raise ValueError('unsupported terrain; only . G @ O T are supported in this binary grid model')
-    grid = [''.join('.' if c in '.G' else '#' for c in row) for row in grid]
+    # Agreed TV1 specification: . G S passable, @ O T W blocked, unit cost.
+    if any(c not in '.GS@OTW' for row in grid for c in row):
+        raise ValueError('unsupported MovingAI terrain')
+    grid = [''.join('.' if c in '.GS' else '#' for c in row) for row in grid]
     scenarios = Path(scen_path).read_text().splitlines()
     if not scenarios or scenarios[0].strip() not in {'version 1', 'version 1.0'}:
         raise ValueError('expected MovingAI scenario version 1')

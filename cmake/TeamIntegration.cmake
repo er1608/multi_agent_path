@@ -1,0 +1,35 @@
+# TV1 and TV3 define incompatible mapf::Instance types; never link their
+# libraries into the same executable. TV4 lives in mapf::tv4 and can link either.
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+set(TV4_CORE_DIR "${CMAKE_SOURCE_DIR}/../mapf-cbs-core" CACHE PATH "TV1 core checkout")
+set(TV4_TV3_DIR "${CMAKE_SOURCE_DIR}/../BTL-GTNC-TTrang/TV3_conflict_benchmark" CACHE PATH "TV3 checkout")
+if(NOT EXISTS "${TV4_CORE_DIR}/CMakeLists.txt" OR NOT EXISTS "${TV4_TV3_DIR}/harness/cbs.cpp")
+  message(FATAL_ERROR "Set TV4_CORE_DIR and TV4_TV3_DIR to the two team repositories")
+endif()
+set(MAPF_CORE_BUILD_TESTS ON CACHE BOOL "Run TV1 regression tests" FORCE)
+add_subdirectory("${TV4_CORE_DIR}" "${CMAKE_BINARY_DIR}/team/tv1")
+add_subdirectory("${TV4_TV3_DIR}" "${CMAKE_BINARY_DIR}/team/tv3")
+add_executable(tv4_core_tests integrations/tv1/test_core_bridge.cpp)
+target_include_directories(tv4_core_tests PRIVATE integrations/tv1)
+target_link_libraries(tv4_core_tests PRIVATE mapf_tv4 mapf_core)
+add_test(NAME tv4_core_bridge COMMAND tv4_core_tests)
+set(TV4_PATCH_DIR "${CMAKE_BINARY_DIR}/team/tv3_bypass")
+execute_process(COMMAND "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/scripts/prepare_tv3_bypass.py"
+  "${TV4_TV3_DIR}" "${TV4_PATCH_DIR}" RESULT_VARIABLE TV4_PATCH_RESULT)
+if(NOT TV4_PATCH_RESULT EQUAL 0)
+  message(FATAL_ERROR "TV3 Bypass patch failed; inspect upstream changes")
+endif()
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+  "${CMAKE_SOURCE_DIR}/scripts/prepare_tv3_bypass.py"
+  "${TV4_TV3_DIR}/harness/cbs.cpp" "${TV4_TV3_DIR}/harness/cbs.hpp")
+add_library(tv4_tv3_bypass "${TV4_PATCH_DIR}/cbs.cpp")
+target_include_directories(tv4_tv3_bypass PUBLIC "${TV4_PATCH_DIR}" "${CMAKE_SOURCE_DIR}/integrations/tv3")
+target_link_libraries(tv4_tv3_bypass PUBLIC mapf_tv4 mapf_conflict)
+if(WIN32)
+  target_link_libraries(tv4_tv3_bypass PUBLIC psapi)
+endif()
+add_executable(tv4_cbs integrations/tv3/main.cpp)
+target_link_libraries(tv4_cbs PRIVATE tv4_tv3_bypass)
+add_test(NAME tv4_team_python COMMAND "${Python3_EXECUTABLE}" -m unittest discover -s tests -p test_team_integration.py -v)
+set_tests_properties(tv4_team_python PROPERTIES WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+  ENVIRONMENT "TV4_CLI=$<TARGET_FILE:tv4_cli>;TV4_CBS=$<TARGET_FILE:tv4_cbs>")
