@@ -20,7 +20,12 @@ def package(root,results,report,data,output):
             items.append((p,'AA/'+repo+'/'+str(rel)))
     for name in ['README.md','.gitmodules']:
         if (root/name).is_file():items.append((root/name,'AA/'+name))
-    for base,prefix in [(results,'evidence/results'),(report,'evidence/report'),(data,'evidence/movingai'),(results.parent/'paper-probe','evidence/paper-probe'),(results.parent/'optimization','evidence/optimization')]:
+    evidence = [(results,'evidence/results'),(report,'evidence/report'),(data,'evidence/movingai'),(results.parent/'paper-probe','evidence/paper-probe'),(results.parent/'optimization','evidence/optimization'),(results.parent/'pilot','evidence/pilot')]
+    density = results.parent / 'density'
+    completion = density / 'completion.json'
+    if completion.is_file() and json.loads(completion.read_text()).get('complete') and (density / 'summary.csv').is_file():
+        evidence.append((density, 'evidence/density'))
+    for base, prefix in evidence:
         for p in sorted(base.rglob('*')):
             if not p.is_file() or p.suffix in ['.aux','.log','.out'] or 'archives' in p.relative_to(base).parts:continue
             items.append((p,prefix+'/'+str(p.relative_to(base))))

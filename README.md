@@ -201,6 +201,29 @@ to enforce the final delivery checks. The archive includes source, results, and 
 confirm the team details before submission; a recording outline is saved beside
 the report. Do not commit raw results, build products or virtual environments.
 
+## Bypass at higher agent counts
+
+The density experiment uses the same three MovingAI maps at 16, 24, and 32
+agents. Both CBS variants select the earliest conflict. Only Bypass changes
+between them. ECBS at w=1.10 provides a separate reference. The full run uses
+25 scenarios per map and level, a 60-second limit, and one worker (675 runs).
+
+```bash
+python3 scripts/benchmark.py --config configs/density.json --output-dir build-team/density
+python3 scripts/density.py build-team/density
+```
+
+The runner resumes from saved results when the config, inputs, and binaries
+match. For a quick check, use `configs/pilot.json` and `build-team/pilot`.
+The pilot uses scenario 1 and a 3-second limit.
+
+The summary counts pairs solved by both CBS variants and by either variant
+alone. It reports runtime, expanded nodes, and process peak memory for the
+jointly solved pairs. The peak memory field can include an inherited Linux
+high-water mark. Use it as a diagnostic, not as a measurement of CT storage.
+For ECBS, the summary separates exact gaps against solved CBS runs from upper
+bounds based on a solver-certified lower bound.
+
 ## Model and limits
 
 - Four-directional grid moves plus wait; vertex and edge-swap conflicts are forbidden.

@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "maps": [
+    "random-32-32-20",
+    "maze-32-32-2",
+    "warehouse-10-20-10-2-1"
+  ],
+  "levels": [
+    16,
+    24,
+    32
+  ],
+  "scenario_ids": [
+    1
+  ],
+  "timeout": 3,
+  "seed": 0,
+  "workers": 1,
+  "max_nodes": 10000,
+  "memory_mb": 768,
+  "split": "fixed_public_test",
+  "selection": "Smoke test across all maps and levels with a smaller budget.",
+  "solvers": [
+    {
+      "name": "cbs-earliest",
+      "solver": "cbs",
+      "w": 1,
+      "conflict": "earliest",
+      "bypass": "off"
+    },
+    {
+      "name": "cbs-bypass",
+      "solver": "cbs",
+      "w": 1,
+      "conflict": "earliest",
+      "bypass": "on"
+    },
+    {
+      "name": "ecbs-1.10",
+      "solver": "ecbs",
+      "w": 1.1,
+      "conflict": "earliest",
+      "bypass": "off"
+    }
+  ],
+  "profile": "pilot"
+}

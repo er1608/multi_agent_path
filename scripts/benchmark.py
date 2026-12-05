@@ -9,7 +9,10 @@ def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 def validate_config(cfg):
     if len(set(cfg['maps']))<3 or sorted(set(cfg['levels']))!=cfg['levels'] or len(cfg['levels'])<2 or min(cfg['levels'])<1:
         raise ValueError('need >=3 maps and increasing agent levels')
-    if sorted(cfg['scenario_ids'])!=list(range(1,26)) or cfg['timeout']!=60 or cfg['workers']!=1:
+    if cfg.get('profile') == 'pilot':
+        if cfg['scenario_ids'] != [1] or cfg['timeout'] != 3 or cfg['workers'] != 1:
+            raise ValueError('pilot requires scenario 1, timeout 3, one worker')
+    elif sorted(cfg['scenario_ids'])!=list(range(1,26)) or cfg['timeout']!=60 or cfg['workers']!=1:
         raise ValueError('official coverage requires all 25 scenarios, timeout 60, one worker')
     names=[s['name'] for s in cfg['solvers']]
     if len(set(names))!=len(names):raise ValueError('duplicate solver names')
@@ -43,7 +46,7 @@ def run(config,data,solver,validator,output,limit=None):
         'max_nodes':cfg['max_nodes'],'timeout_seconds':cfg['timeout'],'seed':cfg['seed'],'build_type':'Release',
         'fingerprint':fingerprint,'created_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),
         'timing':'solver-reported search time; external validation is timed separately; wall time is retained',
-        'source_note':'Original MovingAI random scenarios; fixed low-density public-test profile. Even scenarios are reserved for development.'}
+        'source_note': 'Original MovingAI random scenarios. ' + cfg.get('selection', '')}
     compiler_files=list((solver.parent/'CMakeFiles').glob('*/CMakeCXXCompiler.cmake'))
     build_info={'cpp_standard':17,'build_type':'Release'}
     if compiler_files:
@@ -103,6 +106,7 @@ def run(config,data,solver,validator,output,limit=None):
                         validation=json.loads(p.stdout or p.stderr)
                     validation_runtime=time.perf_counter()-vb
                     if validation.get('validity') is not True or validation.get('cost')!=result.get('cost'):status='invalid'
+                    elif validation.get('makespan')!=result.get('makespan'):status='invalid'
                     elif result.get('runtime',cfg['timeout'])>=cfg['timeout']:status='timeout'
                 record={**{k:job[k] for k in ['instance_id','map','scenario','k']},'run_id':key,'solver':variant['name'],
                     'w':variant['w'],'fingerprint':fingerprint,'status':status,'runner_status':runner,'returncode':code,
