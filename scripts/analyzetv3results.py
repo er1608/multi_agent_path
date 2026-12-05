@@ -11,7 +11,7 @@ import tempfile
 from collections import Counter, defaultdict
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from analyze_results import analyze
+from analysis import analyze
 
 
 def analyze_legacy(source, output):

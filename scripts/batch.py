@@ -81,7 +81,7 @@ def run(manifest, cli, output, timeout=10., max_states=500000):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--manifest', default='data/tiny_manifest.csv')
+    parser.add_argument('--manifest', default='data/tinymanifest.csv')
     parser.add_argument('--cli', default='build/tv4_cli')
     parser.add_argument('--output', default='build/oracle_batch.csv')
     parser.add_argument('--timeout', type=float, default=10.)

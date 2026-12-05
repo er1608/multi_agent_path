@@ -2,5 +2,6 @@
 /results/
 /third_party/PlanViz/
 /.venv-planviz/
+/.venv-report/
 __pycache__/
 *.pyc

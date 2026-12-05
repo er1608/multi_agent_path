@@ -1,0 +1,11 @@
+{
+  "members": [
+    {"role": "TV1", "name": "", "percent": 25, "confirmed": false},
+    {"role": "TV2", "name": "", "percent": 25, "confirmed": false},
+    {"role": "TV3", "name": "", "percent": 25, "confirmed": false},
+    {"role": "TV4", "name": "", "percent": 25, "confirmed": false}
+  ],
+  "leader": "",
+  "lms_deadline_confirmed": false,
+  "video_review": {"each_member_at_least_four_minutes_with_visible_name": false}
+}

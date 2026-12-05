@@ -1,6 +1,6 @@
 #include "tv4/analysis.hpp"
 #include "tv4/bypass.hpp"
-#include "tv4/joint_state_oracle.hpp"
+#include "tv4/oracle.hpp"
 #include "tv4/validator.hpp"
 #include <iostream>
 int main() {

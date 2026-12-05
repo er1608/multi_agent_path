@@ -21,7 +21,8 @@ if [[ "${1:-}" == "--integrations" ]]; then
     task_extra+=(-DTV4_WITH_TEAM=ON)
     if [[ -n "${TV4_DEPS_ROOT:-}" ]]; then
         task_extra+=(-DTV4_CORE_DIR="$TV4_DEPS_ROOT/mapf-cbs-core"
-          -DTV4_TV3_DIR="$TV4_DEPS_ROOT/BTL-GTNC-TTrang/TV3_conflict_benchmark")
+          -DTV4_TV3_DIR="$TV4_DEPS_ROOT/BTL-GTNC-TTrang/TV3_conflict_benchmark"
+          -DTV4_TV2_DIR="$TV4_DEPS_ROOT/TV2_GTNC_TTrang/TV2_ecbs_focal")
     fi
 elif [[ $# -gt 0 ]]; then
     echo "Usage: bash scripts/build.sh [--integrations]" >&2

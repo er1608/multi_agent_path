@@ -34,12 +34,12 @@ class CLITests(unittest.TestCase):
             code, check = self.invoke('--mode', 'validate', '--instance', 'data/tiny.mapf', '--paths', paths)
             self.assertEqual(code, 0)
             self.assertEqual(check['cost'], 4)
-            audited = script('audit_solution').audit(CLI, 'data/tiny.mapf', solution, True, w=1.01)
+            audited = script('audit').audit(CLI, 'data/tiny.mapf', solution, True, w=1.01)
             self.assertTrue(audited['bounded_suboptimality_verified'])
             self.assertTrue(audited['reported_cost_matches'])
             result['cost'] = 9
             solution.write_text(json.dumps(result))
-            audited = script('audit_solution').audit(CLI, 'data/tiny.mapf', solution)
+            audited = script('audit').audit(CLI, 'data/tiny.mapf', solution)
             self.assertFalse(audited['reported_cost_matches'])
         code, result = self.invoke('--mode', 'gap', '--soc', 12, '--bound', 8)
         self.assertEqual(code, 0)
@@ -66,13 +66,13 @@ class CLITests(unittest.TestCase):
     def test_checkpoint_and_changed_config(self):
         with tempfile.TemporaryDirectory() as d:
             output = Path(d)/'batch.csv'
-            batch = script('run_batch')
-            batch.run('data/tiny_manifest.csv', CLI, output)
+            batch = script('batch')
+            batch.run('data/tinymanifest.csv', CLI, output)
             before = output.read_bytes()
-            batch.run('data/tiny_manifest.csv', CLI, output)
+            batch.run('data/tinymanifest.csv', CLI, output)
             self.assertEqual(before, output.read_bytes())
             with self.assertRaises(ValueError):
-                batch.run('data/tiny_manifest.csv', CLI, output, max_states=100)
+                batch.run('data/tinymanifest.csv', CLI, output, max_states=100)
 
     def test_all_two_agent_pairs_against_path_enumeration(self):
         # Independent reference: enumerate individual timed paths, then pair them.

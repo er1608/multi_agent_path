@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "maps": ["random-32-32-20", "maze-32-32-2", "warehouse-10-20-10-2-1"],
+  "levels": [2, 4, 8],
+  "scenario_ids": [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25],
+  "timeout": 60,
+  "seed": 0,
+  "workers": 1,
+  "max_nodes": 50000,
+  "memory_mb": 768,
+  "split": "fixed_public_test",
+  "selection": "Agent levels declared before this run, not selected from test outcomes. This is a low-density course coverage suite; it does not replace the harder frozen TV3 suite.",
+  "solvers": [
+    {"name":"cbs-earliest","solver":"cbs","w":1,"conflict":"earliest","bypass":"off"},
+    {"name":"cbs-first","solver":"cbs","w":1,"conflict":"first","bypass":"off"},
+    {"name":"cbs-cardinal","solver":"cbs","w":1,"conflict":"cardinal","bypass":"off"},
+    {"name":"cbs-bypass","solver":"cbs","w":1,"conflict":"earliest","bypass":"on"},
+    {"name":"ecbs-1.01","solver":"ecbs","w":1.01,"conflict":"earliest","bypass":"off"},
+    {"name":"ecbs-1.05","solver":"ecbs","w":1.05,"conflict":"earliest","bypass":"off"},
+    {"name":"ecbs-1.10","solver":"ecbs","w":1.10,"conflict":"earliest","bypass":"off"},
+    {"name":"ecbs-1.20","solver":"ecbs","w":1.20,"conflict":"earliest","bypass":"off"}
+  ]
+}

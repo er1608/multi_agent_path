@@ -23,6 +23,19 @@ def internal_instance(path):
     path = Path(path)
     text = path.read_text(encoding='utf-8-sig')
     fields = text.split()
+    if fields[:2] == ['TV2_MAPF', '1']:
+        h, w = int(fields[2]), int(fields[3])
+        grid = fields[4:4+h]
+        offset = 4+h
+        if h<=0 or w<=0 or len(grid)!=h or any(len(row)!=w for row in grid) or fields[offset]!='agents':
+            raise ValueError('invalid TV2 instance')
+        k=int(fields[offset+1]); coordinates=fields[offset+2:]
+        if k<=0 or len(coordinates)!=4*k: raise ValueError('invalid TV2 agent count')
+        normalized=[''.join('.' if c in '.GS' else '#' for c in row) for row in grid]
+        agents=[]
+        for i in range(k):
+            sx,sy,gx,gy=map(int,coordinates[4*i:4*i+4]);agents.append(f'{sy} {sx} {gy} {gx}')
+        return '\n'.join([f'{h} {w}',*normalized,str(k),*agents])+'\n'
     if fields[:2] != ['mapf-instance', '1']:
         return text
     if len(fields) < 6 or fields[2] != 'map' or fields[4] != 'agents':
@@ -102,6 +115,11 @@ def normalized_solution(path, paths_path=None, fmt=None, width=None):
         if fmt is None:
             raise ValueError('choose --paths-format explicitly')
         data['paths'] = path_file(paths_path, fmt)
+    elif data.get('paths_format') == 'xy' or (not data.get('paths_format') and data.get('engine') in {'tv2-cpp17','tv2-python-reference'}):
+        paths=data.get('paths')
+        if not isinstance(paths,list) or any(not isinstance(p,list) or any(not isinstance(v,list) or len(v)!=2 for v in p) for p in paths):
+            raise ValueError('invalid xy paths')
+        data['paths']=[[[y,x] for x,y in p] for p in paths]
     elif data.get('paths_format', 'row_col') == 'cell_id':
         if width is None or width <= 0:
             raise ValueError('cell-id paths require map width')

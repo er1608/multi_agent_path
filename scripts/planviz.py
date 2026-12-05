@@ -6,15 +6,15 @@ import json
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from audit_solution import audit
-from team_formats import internal_instance, normalized_solution
+from audit import audit
+from formats import internal_instance, normalized_solution
 
 # Matches PlanViz's classic MAPF state_transition_mapf (not Cartesian U/D).
 # Reference: MAPF-Competition/PlanViz, commit d89952442e1aba284804e2fc4f02705194b886c2.
 ACTIONS = {(1, 0): 'U', (-1, 0): 'D', (0, 1): 'R', (0, -1): 'L', (0, 0): 'W'}
 
 
-def export_planviz(cli, instance, solution, output_dir, paths_path=None, paths_format=None):
+def planviz(cli, instance, solution, output_dir, paths_path=None, paths_format=None):
     checked = audit(Path(cli).resolve(), instance, solution,
                     paths_path=paths_path, paths_format=paths_format)
     validation = checked['validation']
@@ -74,7 +74,7 @@ def main():
     parser.add_argument('--paths-format', choices=['tv1', 'tv3', 'tv4'])
     args = parser.parse_args()
     try:
-        map_file, plan_file = export_planviz(args.cli, args.instance, args.solution,
+        map_file, plan_file = planviz(args.cli, args.instance, args.solution,
                                            args.output_dir, args.paths, args.paths_format)
         print(f'Map:  {map_file}\nPlan: {plan_file}')
     except (ValueError, OSError, KeyError, TypeError, IndexError) as error:

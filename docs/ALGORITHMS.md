@@ -83,3 +83,28 @@ Report success alongside conditional runtime results. Jointly-solved selection c
 bias comparisons; Wilcoxon assumes symmetric differences. Repeated seeds and nested
 agent-count prefixes may not be independent. Legacy logs without paths retain a
 self-reported evidence label.
+
+## Group solver and references
+
+`integrations/group/cbs.cpp` provides high-level CBS using TV1 Space-Time A*.
+TV3's conflict/MDD source is namespace-isolated into a build-only copy, preserving
+source hashes. `integrations/group/ecbs.cpp` adapts the TV2 ECBS library to the same
+interface. The common executable supports MovingAI `--map --scen --agents` and
+normalized row/column output. Both solvers count non-goal CT nodes expanded;
+`hl_selected` adds the selected solution node when solved. Unmeasured ECBS timing fields are reported as null.
+
+TV2's native JSON uses x/y pairs. The audit adapter recognizes its explicit engine
+identifier and converts those pairs before independent validation. The group
+interface always declares `paths_format=row_col` and avoids this ambiguity.
+
+The generated PDF follows the teacher's six required analysis items, including a
+qualitative comparison with the EECBS paper. ECBS uses low-level admissible bounds
+and high-level cost admission against the minimum global lower bound, so the
+factor is w rather than w squared. EECBS adds explicit-estimation selection and learned estimates; neither is
+implemented here. Symmetry reasoning and WDG are possible extensions.
+
+Primary references: [Stern et al., SoCS 2019](https://arxiv.org/abs/1906.08291),
+[Sharon et al., AIJ 2015](https://doi.org/10.1016/j.artint.2014.11.006),
+[Li, Ruml and Koenig, AAAI 2021](https://arxiv.org/abs/2010.01367),
+[Boyarski et al., IJCAI 2015](https://ijcai.org/proceedings/2015/0110.pdf), and
+[Yu and LaValle, AAAI 2013](https://doi.org/10.1609/aaai.v27i1.8541).

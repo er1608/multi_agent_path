@@ -19,7 +19,7 @@ def prepare(source, output):
     cpp = (source/'harness/cbs.cpp').read_text()
     header = replace_once(header, 'struct CbsOptions {', 'struct CbsOptions {\n    bool bypass = false;')
     header = replace_once(header, 'struct CbsResult {', 'struct CbsResult {\n    long long bypass_attempts = 0, bypass_accepted = 0;\n    double bypass_s = 0;')
-    cpp = replace_once(cpp, '#include "cbs.hpp"', '#include "cbs.hpp"\n#include "tv4/bypass.hpp"\n#include "tv3_bridge.hpp"')
+    cpp = replace_once(cpp, '#include "cbs.hpp"', '#include "cbs.hpp"\n#include "tv4/bypass.hpp"\n#include "tv3bridge.hpp"')
     cpp = replace_once(cpp, '        for (int side = 0; side < 2; ++side) {',
         '        std::vector<std::shared_ptr<CTNode>> pending;\n        bool adopted = false;\n        for (int side = 0; side < 2; ++side) {')
     cpp = replace_once(cpp, '''            open.push(std::move(child));
@@ -43,8 +43,8 @@ def prepare(source, output):
                     mapf::tv4::tv3_bridge::convert(inst.grid, candidate), check_parent_constraints);
                 r.bypass_s += std::chrono::duration<double>(Clock::now() - bypass_start).count();
                 if (decision.accepted) {
-                    // Copy the PARENT node and its constraint chain. Never adopt
-                    // the child's added constraint while discarding its sibling.
+                    // Keep the parent constraints so the adopted paths still cover
+                    // both branches of the conflict.
                     auto replacement = std::make_shared<CTNode>(*node);
                     replacement->paths = child->paths;
                     replacement->conflicts = child->conflicts;

@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CLI = Path(os.environ.get('TV4_CLI', 'build/tv4_cli')).resolve()
-spec = importlib.util.spec_from_file_location('export_planviz', ROOT/'scripts/export_planviz.py')
+spec = importlib.util.spec_from_file_location('planviz', ROOT/'scripts/planviz.py')
 exporter = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(exporter)
 
@@ -18,7 +18,7 @@ class PlanVizTests(unittest.TestCase):
         instance, result = directory/'input.mapf', directory/'result.json'
         instance.write_text(instance_text)
         result.write_text(json.dumps(solution))
-        map_file, plan_file = exporter.export_planviz(CLI, instance, result, directory/'out')
+        map_file, plan_file = exporter.planviz(CLI, instance, result, directory/'out')
         return map_file.read_text(), json.loads(plan_file.read_text())
 
     def test_classic_loader_directions_and_goal_excursion(self):

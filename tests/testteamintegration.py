@@ -21,7 +21,7 @@ def script(name):
 
 class FormatTests(unittest.TestCase):
     def test_tv1_tv3_paths_and_inst(self):
-        formats = script('team_formats')
+        formats = script('formats')
         with tempfile.TemporaryDirectory() as d:
             d = Path(d)
             (d/'tiny.map').write_text('type octile\nheight 2\nwidth 3\nmap\n.S.\n.W.\n')
@@ -43,7 +43,7 @@ class FormatTests(unittest.TestCase):
                 formats.path_file(d/'bad.paths', 'tv3')
 
     def test_patch_fails_closed(self):
-        patch = script('prepare_tv3_bypass')
+        patch = script('preparetv3bypass')
         with self.assertRaises(ValueError):
             patch.replace_once('changed source', 'missing anchor', 'replacement')
 
@@ -87,7 +87,7 @@ class TeamIntegrationTests(unittest.TestCase):
             self.assertEqual(result['cost'], 4)
             self.assertTrue(result['validity'])
             (d/'result.json').write_text(json.dumps(result))
-            audit = script('audit_solution').audit(CLI, d/'goal.inst', d/'result.json', True, w=1)
+            audit = script('audit').audit(CLI, d/'goal.inst', d/'result.json', True, w=1)
             self.assertTrue(audit['reported_cost_matches'])
             self.assertTrue(audit['bounded_suboptimality_verified'])
 
@@ -106,7 +106,7 @@ class TeamIntegrationTests(unittest.TestCase):
 
 class LegacyResultsTests(unittest.TestCase):
     def test_unverified_legacy_never_becomes_independent(self):
-        adapter = script('analyze_tv3_results')
+        adapter = script('analyzetv3results')
         with tempfile.TemporaryDirectory() as d:
             d = Path(d)
             records = []

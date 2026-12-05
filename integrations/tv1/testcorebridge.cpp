@@ -1,7 +1,7 @@
 #include "bridge.hpp"
 #include "lowlevel/space_time_astar.h"
 #include "tv4/analysis.hpp"
-#include "tv4/joint_state_oracle.hpp"
+#include "tv4/oracle.hpp"
 #include <chrono>
 #include <cstdlib>
 #include <iostream>

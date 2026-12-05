@@ -11,7 +11,7 @@ import subprocess
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from analyze_results import analyze
+from analysis import analyze
 
 
 def run(cli, cbs, output, cases=24, seed=20261129):
@@ -90,8 +90,8 @@ def run(cli, cbs, output, cases=24, seed=20261129):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--cli', default='build/tv4_cli')
-    parser.add_argument('--cbs', default='build/tv4_cbs')
+    parser.add_argument('--cli', default='build-team/tv4_cli')
+    parser.add_argument('--cbs', default='build-team/tv4_cbs')
     parser.add_argument('--output-dir', default='build-team/verification')
     parser.add_argument('--cases', type=int, default=24)
     parser.add_argument('--seed', type=int, default=20261129)

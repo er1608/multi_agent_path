@@ -11,8 +11,8 @@ def module(name):
     return mod
 
 
-stats = module('analyze_results')
-convert = module('convert_movingai')
+stats = module('analysis')
+convert = module('movingai')
 
 
 class StatisticsTests(unittest.TestCase):
@@ -26,7 +26,7 @@ class StatisticsTests(unittest.TestCase):
 
     def test_summary_and_pairing(self):
         self.assertEqual(stats.summary([1, 2, 3, 4])['iqr'], 1.5)
-        result = stats.analyze('data/results_example.csv', 'CBS', 'ECBS')
+        result = stats.analyze('data/resultsexample.csv', 'CBS', 'ECBS')
         self.assertEqual(result['jointly_solved'], 2)
         self.assertEqual(result['solvers']['CBS']['success_rate'], .5)
         self.assertEqual(result['solvers']['ECBS']['success_rate'], .75)

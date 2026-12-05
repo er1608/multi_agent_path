@@ -8,7 +8,7 @@ import tempfile
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from team_formats import internal_instance, normalized_solution
+from formats import internal_instance, normalized_solution
 
 
 def invoke(cli, *args):
@@ -24,7 +24,7 @@ def _audit(cli, instance, solution, use_oracle=False, timeout=10., w=None):
     data = json.loads(Path(solution).read_text())
     paths = data.get('paths')
     if data.get('status') != 'solved':
-        raise ValueError('audit_solution expects a claimed solved result with paths')
+        raise ValueError('audit expects a claimed solved result with paths')
     if not isinstance(paths, list) or not paths:
         raise ValueError('paths must be a nonempty list')
     lines = [str(len(paths))]

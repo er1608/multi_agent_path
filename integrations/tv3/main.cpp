@@ -1,6 +1,6 @@
 #include "cbs.hpp"
 #include "mapf/instance_io.hpp"
-#include "tv3_bridge.hpp"
+#include "tv3bridge.hpp"
 #include "tv4/json.hpp"
 #include "tv4/validator.hpp"
 #include <algorithm>
